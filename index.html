@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <!-- 婚礼请柬静态版：与现有请柬 hun-li-qing-jian 相同内容，
+         用于导出单文件 HTML 托管到 GitHub Pages，微信分享抓封面卡片。
+         导出说明：
+         1. assets/ 下 6 张婚纱照与 music-placeholder.mp3 在导出时内嵌为 data URI，成单文件；
+         2. share-cover.jpg 不要内嵌——微信抓取器需要真实图片地址，
+            把 assets/share-cover.jpg 与 index.html 一起放到 GitHub Pages 同一目录；
+         3. 部署后把下方 og:image / twitter:image 的相对路径 share-cover.jpg
+            替换为 GitHub Pages 绝对地址，例如
+            https://<GitHub用户名>.github.io/<仓库名>/share-cover.jpg
+            og:url 同步替换为 https://<GitHub用户名>.github.io/<仓库名>/
+            （微信抓取器不认相对路径，换成绝对地址卡片才出封面图。） -->
+    <meta name="description" content="2027年1月27日 福建仙游 · 喜宴，诚邀您见证我们的幸福时刻" />
+    <meta property="og:type" content="website" />
+    <!-- og:url 部署到 GitHub Pages 后替换为页面绝对地址 -->
+    <meta property="og:url" content="https://yongjiewan92-pixel.github.io/wedding/" />
+    <meta property="og:title" content="万永杰 &amp; 李佳琪 · 婚礼请柬" />
+    <meta property="og:description" content="2027年1月27日 福建仙游 · 喜宴，诚邀您见证我们的幸福时刻" />
+    <!-- og:image 部署后替换为 GitHub Pages 绝对地址：https://<用户名>.github.io/<仓库名>/share-cover.jpg -->
+    <meta property="og:image" content="https://yongjiewan92-pixel.github.io/wedding/share-cover.jpg" />
+    <meta property="og:image:secure_url" content="https://yongjiewan92-pixel.github.io/wedding/share-cover.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="万永杰与李佳琪正装婚纱照" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="万永杰 &amp; 李佳琪 · 婚礼请柬" />
+    <meta name="twitter:description" content="2027年1月27日 福建仙游 · 喜宴，诚邀您见证我们的幸福时刻" />
+    <meta name="twitter:image" content="https://yongjiewan92-pixel.github.io/wedding/share-cover.jpg" />
+    <meta name="twitter:image:alt" content="万永杰与李佳琪正装婚纱照" />
+    <link rel="icon" href="data:," />
+    <title>万永杰 &amp; 李佳琪 · 婚礼请柬</title>
+    <style>
+      /* 简约高级黑白版式：黑白文字、留白、细线；婚纱照一律原彩色，不加任何滤镜。 */
+      :root {
+        color-scheme: light;
+        --ink: #0a0a0a;
+        --bg: #fafafa;
+        --dim: #8a8a8a;
+        --faint: #b5b5b5;
+        --line: #e3e3e3;
+        --gold: #b39b6d;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .latin { font-family: Georgia, "Times New Roman", "Songti SC", serif; }
+      button { font: inherit; background: none; border: 0; cursor: pointer; color: inherit; min-height: 2rem; }
+      img { display: block; }
+      section { padding: 5rem 1.5rem; }
+      .wrap { max-width: 28rem; margin: 0 auto; }
+      .center { text-align: center; }
+      .mark-latin { font-size: 11px; letter-spacing: .55em; text-transform: uppercase; color: var(--faint); margin: 0; }
+      .mark-title { font-size: 1.25rem; font-weight: 500; letter-spacing: .4em; margin: 1rem 0 0; }
+      .rule { width: 2.5rem; height: 1px; background: var(--gold); margin: 1.5rem auto 0; }
+
+      /* 音乐开关 */
+      #musicBtn {
+        position: fixed; top: max(env(safe-area-inset-top, 0px), 0px); right: 1rem; z-index: 40;
+        margin-top: 1rem; width: 2.75rem; height: 2.75rem; border-radius: 999px;
+        border: 1px solid rgba(255,255,255,.5); background: rgba(0,0,0,.35);
+        color: #fff; backdrop-filter: blur(4px); font-size: 1rem;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .music-spin { display: inline-block; animation: spin 3.5s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+
+      /* 封面 */
+      .cover {
+        position: relative; min-height: 100svh; padding: 0 1.5rem 2.5rem;
+        display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+        overflow: hidden; background: var(--ink); color: #fff; text-align: center;
+      }
+      .cover > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 58% center; }
+      .cover-shade { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.55), rgba(0,0,0,.32) 45%, rgba(0,0,0,.78)); }
+      .cover-main, .cover-top { text-shadow: 0 1px 14px rgba(0,0,0,.55); }
+      .cover-top { position: relative; margin-top: calc(3.5rem + env(safe-area-inset-top, 0px)); animation: coverIn 1.4s ease both; }
+      .cover-top p { font-size: 11px; letter-spacing: .55em; text-transform: uppercase; color: rgba(255,255,255,.7); margin: 0; }
+      .cover-main { position: relative; animation: coverIn 1.4s ease .45s both; }
+      .cover-main .we { font-size: .875rem; letter-spacing: .5em; color: rgba(255,255,255,.8); margin: 0; }
+      .cover-main h1 { font-size: 1.9rem; font-weight: 500; letter-spacing: .12em; white-space: nowrap; margin: 1.5rem 0 0; }
+      .cover-main h1 .amp { color: var(--gold); font-size: 1.5rem; margin: 0 .75rem; vertical-align: middle; }
+      .cover-date { font-size: 1.125rem; letter-spacing: .45em; color: rgba(255,255,255,.95); margin: 2rem 0 0; }
+      .cover-place { font-size: .875rem; letter-spacing: .35em; color: rgba(255,255,255,.75); margin: 1rem 0 0; }
+      .scroll-cue { position: relative; display: flex; flex-direction: column; align-items: center; gap: .5rem; color: rgba(255,255,255,.7); animation: cue 2.2s ease-in-out infinite; padding: .5rem 1rem; }
+      .scroll-cue span:first-child { font-size: 11px; letter-spacing: .4em; }
+      @keyframes cue { 0%,100% { transform: translateY(0); opacity: .55; } 50% { transform: translateY(8px); opacity: 1; } }
+      @keyframes coverIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+      @media (min-width: 640px) { .cover-main h1 { font-size: 2.6rem; letter-spacing: .18em; } }
+
+      /* 邀请函 */
+      .letter p.body { font-size: 15px; line-height: 2.25rem; color: #333; margin: 2.5rem 0 0; }
+      .letter .big-date { font-size: 1.125rem; letter-spacing: .2em; color: var(--ink); }
+      .letter img { width: 100%; max-width: 24rem; aspect-ratio: 3/4; object-fit: cover; margin: 3rem auto 0; }
+      .couple { display: flex; align-items: flex-start; justify-content: center; gap: 2.5rem; margin-top: 2.5rem; }
+      .couple .role { font-size: 11px; letter-spacing: .4em; color: var(--dim); margin: 0; }
+      .couple .name { font-size: 1.25rem; letter-spacing: .25em; margin: .5rem 0 0; }
+      .couple .xi { color: var(--gold); margin-top: 1.5rem; }
+
+      /* 倒计时 / 回执：黑底 */
+      .dark { background: var(--ink); color: #fff; }
+      .dark .mark-latin { color: rgba(255,255,255,.5); }
+      .count { display: flex; align-items: flex-start; justify-content: center; gap: .75rem; margin-top: 3rem; }
+      .count .unit { width: 4rem; }
+      .count .num { font-size: 3rem; line-height: 1; font-variant-numeric: tabular-nums; margin: 0; }
+      .count .rule { width: 1.5rem; margin-top: 1rem; }
+      .count .label { font-size: .75rem; letter-spacing: .4em; color: rgba(255,255,255,.6); margin: .75rem 0 0; }
+      .count .colon { font-size: 1.875rem; color: rgba(255,255,255,.3); padding-top: .25rem; }
+      .count-note { font-size: .875rem; letter-spacing: .3em; color: rgba(255,255,255,.6); margin: 3rem 0 0; }
+      .count-arrived { font-size: 1.5rem; letter-spacing: .3em; margin: 3rem 0 0; }
+      @media (min-width: 640px) { .count { gap: 1.25rem; } .count .unit { width: 5rem; } }
+
+      /* 婚宴信息 */
+      .info { margin-top: 3rem; text-align: left; }
+      .info-row { display: flex; gap: 1.5rem; border-bottom: 1px solid var(--line); padding-bottom: 2rem; margin-bottom: 2.5rem; }
+      .info-row:last-child { margin-bottom: 0; }
+      .info-row .k { width: 2.5rem; flex-shrink: 0; padding-top: .25rem; font-size: .75rem; letter-spacing: .4em; color: var(--dim); margin: 0; }
+      .info-row .v { font-size: 1.125rem; letter-spacing: .15em; margin: 0; }
+      .info-row .sub { font-size: .875rem; color: var(--dim); margin: .25rem 0 0; }
+      .info-row .pending { color: var(--dim); }
+      .map-btn {
+        width: 100%; min-height: 3rem; margin-top: 3rem; border: 1px solid #d8d8d8;
+        color: var(--faint); font-size: .875rem; letter-spacing: .3em; cursor: not-allowed;
+      }
+
+      /* 照片轮播 */
+      .gallery { background: #fff; }
+      .stage { position: relative; margin-top: 3rem; user-select: none; -webkit-user-select: none; touch-action: pan-y; }
+      .stage img { width: 100%; aspect-ratio: 3/4; object-fit: cover; animation: coverIn .8s ease both; }
+      .arrow {
+        position: absolute; top: 50%; transform: translateY(-50%); width: 2.75rem; height: 2.75rem;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.5rem; color: rgba(10,10,10,.5);
+      }
+      .arrow.prev { left: 0; } .arrow.next { right: 0; }
+      .dots { display: flex; align-items: center; justify-content: center; gap: .5rem; margin-top: 1.5rem; }
+      .dot { width: 2rem; height: 2rem; display: flex; align-items: center; justify-content: center; padding: 0; }
+      .dot i { display: block; height: 6px; width: 6px; border-radius: 999px; background: #d8d8d8; transition: all .3s ease; }
+      .dot[aria-current="true"] i { width: 1.5rem; background: var(--ink); }
+      .gallery-note { font-size: .75rem; letter-spacing: .25em; color: var(--faint); margin: .5rem 0 0; }
+
+      /* 回执（静态版：跳转现有请柬填写） */
+      .rsvp-note { font-size: .875rem; line-height: 1.75rem; color: rgba(255,255,255,.6); margin: 1.5rem 0 0; }
+      .rsvp-btn {
+        display: flex; align-items: center; justify-content: center; min-height: 3.25rem;
+        margin-top: 3rem; padding: 1rem; background: #fff; color: var(--ink);
+        font-size: .875rem; letter-spacing: .45em; text-decoration: none;
+      }
+      .rsvp-sub { font-size: .75rem; letter-spacing: .2em; color: rgba(255,255,255,.4); margin: 1rem 0 0; }
+
+      /* 祝福墙 */
+      .blessing-xi { font-size: 1.875rem; color: #d8d8d8; margin: 3rem 0 0; }
+      .blessing-note { font-size: .875rem; line-height: 1.75rem; color: var(--dim); margin: 1rem 0 0; }
+
+      footer { background: var(--ink); color: #fff; text-align: center; padding: 5rem 1.5rem calc(4rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+      footer .xi { font-size: 1.875rem; color: var(--gold); margin: 0; }
+      footer .names { font-size: 1.125rem; letter-spacing: .3em; margin: 2rem 0 0; }
+      footer .fdate { font-size: .875rem; letter-spacing: .4em; color: rgba(255,255,255,.6); margin: 1rem 0 0; }
+      footer .see { font-size: .875rem; letter-spacing: .35em; color: rgba(255,255,255,.7); margin: 2rem 0 0; }
+      footer .music-note { font-size: 11px; letter-spacing: .25em; color: rgba(255,255,255,.35); margin: 2.5rem 0 0; }
+
+      /* 内容默认可见：静态导出/微信内置浏览器/整页截图都不依赖滚动动画触发 */
+      .reveal { opacity: 1; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .reveal, .cover-top, .cover-main, .scroll-cue, .stage img { animation: none; transition: none; opacity: 1; transform: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 背景音乐《七秒钟的记忆》：版权歌曲不盗用音源，先用无版权钢琴乐占位，待替换为正版音频文件 -->
+    <audio id="bgm" src="music.mp3" loop preload="none"></audio>
+    <button id="musicBtn" type="button" aria-label="播放背景音乐《七秒钟的记忆》" aria-pressed="false">
+      <span id="musicIcon" aria-hidden="true">♪</span>
+    </button>
+
+    <!-- 封面 -->
+    <section class="cover">
+      <img src="asset1.jpg" alt="万永杰与李佳琪正装婚纱照" />
+      <div class="cover-shade" aria-hidden="true"></div>
+      <div class="cover-top">
+        <p class="latin">Wedding Invitation</p>
+        <div class="rule"></div>
+      </div>
+      <div class="cover-main">
+        <p class="we">我们结婚啦</p>
+        <h1>万永杰<span class="amp latin">&amp;</span>李佳琪</h1>
+        <p class="cover-date latin">2027 . 01 . 27</p>
+        <p class="cover-place">福建仙游 · 喜宴</p>
+      </div>
+      <button class="scroll-cue" type="button" aria-label="向下滑动查看请柬" data-scroll-to="letter">
+        <span>向上滑动</span>
+        <span aria-hidden="true">⌄</span>
+      </button>
+    </section>
+
+    <!-- 邀请函 -->
+    <section class="letter" id="letter">
+      <div class="wrap center reveal">
+        <p class="mark-latin latin">The Invitation</p>
+        <h2 class="mark-title">诚邀</h2>
+        <div class="rule"></div>
+        <p class="body">
+          谨定于<br />
+          <span class="big-date">2027年1月27日 · 星期三</span><br />
+          农历腊月二十<br />
+          于福建仙游举行婚宴
+        </p>
+        <p class="body">敬备喜筵，恭请光临<br />与我们一起，见证这一天</p>
+        <img src="asset2.jpg" alt="李佳琪坐在中式窗边、头纱垂落的婚纱照" loading="lazy" />
+        <div class="couple">
+          <div><p class="role">新郎</p><p class="name">万永杰</p></div>
+          <span class="xi" aria-hidden="true">囍</span>
+          <div><p class="role">新娘</p><p class="name">李佳琪</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 倒计时 -->
+    <section class="dark">
+      <div class="wrap center reveal">
+        <p class="mark-latin latin">Counting Down</p>
+        <h2 class="mark-title">距离婚宴</h2>
+        <div id="countdown" class="count" role="timer" aria-label="距离婚宴倒计时"></div>
+        <p class="count-note">2027年1月27日 · 农历腊月二十</p>
+      </div>
+    </section>
+
+    <!-- 婚宴信息 -->
+    <section>
+      <div class="wrap center reveal">
+        <p class="mark-latin latin">The Banquet</p>
+        <h2 class="mark-title">婚宴信息</h2>
+        <div class="rule"></div>
+        <div class="info">
+          <div class="info-row">
+            <p class="k">日期</p>
+            <div>
+              <p class="v">2027年1月27日 · 星期三</p>
+              <p class="sub">农历腊月二十</p>
+            </div>
+          </div>
+          <div class="info-row">
+            <p class="k">时间</p>
+            <div><p class="v pending">开席时间待确认</p></div>
+          </div>
+          <div class="info-row">
+            <p class="k">地点</p>
+            <div>
+              <p class="v">喜宴 · 仙游</p>
+              <p class="sub">详细地址确认后会在这里更新</p>
+            </div>
+          </div>
+        </div>
+        <button class="map-btn" type="button" disabled aria-label="地图导航（地址确认后启用）">地图导航 · 地址确认后启用</button>
+      </div>
+    </section>
+
+    <!-- 照片轮播：6 张婚纱照，原彩色 -->
+    <section class="gallery">
+      <div class="wrap center reveal">
+        <p class="mark-latin latin">Our Moments</p>
+        <h2 class="mark-title">我们的照片</h2>
+        <div class="rule"></div>
+        <div class="stage" id="stage">
+          <img id="stageImg" src="asset1.jpg" alt="万永杰与李佳琪正装婚纱照，新娘披着长头纱俯身签字" draggable="false" />
+          <button class="arrow prev" type="button" id="prevBtn" aria-label="上一张照片">‹</button>
+          <button class="arrow next" type="button" id="nextBtn" aria-label="下一张照片">›</button>
+        </div>
+        <div class="dots" id="dots"></div>
+        <p class="gallery-note">左右滑动查看 · 精修图到位后更新</p>
+      </div>
+    </section>
+
+    <!-- 宾客回执：静态版跳转现有请柬公开链接填写 -->
+    <section class="dark">
+      <div class="wrap center reveal">
+        <p class="mark-latin latin">RSVP</p>
+        <h2 class="mark-title">宾客回执</h2>
+        <div class="rule"></div>
+        <p class="rsvp-note">盼回复，以便安排席位</p>
+        <a class="rsvp-btn" href="https://muse.ai/s/hun-li-qing-jian-txr6v9gxxxs3tx0/Q5pYZ8YIdjmRSn7UFwqhZsVh2pheUFA98I0aK4bPCmw">填写回执</a>
+        <p class="rsvp-sub">点开后填写姓名、是否赴宴与祝福语</p>
+      </div>
+    </section>
+
+    <!-- 祝福墙 -->
+    <section>
+      <div class="wrap center reveal">
+        <p class="mark-latin latin">Blessings</p>
+        <h2 class="mark-title">祝福墙</h2>
+        <div class="rule"></div>
+        <p class="blessing-xi" aria-hidden="true">囍</p>
+        <p class="blessing-note">在上方回执里写下祝福<br />会出现在请柬的祝福墙上</p>
+      </div>
+    </section>
+
+    <footer>
+      <div class="reveal">
+        <p class="xi" aria-hidden="true">囍</p>
+        <p class="names">万永杰 · 李佳琪</p>
+        <p class="fdate latin">2027 . 01 . 27</p>
+        <p class="see">期待与你相见</p>
+        <p class="music-note">背景音乐《七秒钟的记忆》· 当前为占位钢琴乐，待替换</p>
+      </div>
+    </footer>
+
+    <script>
+      // 封面滑动提示
+      document.querySelector("[data-scroll-to]").addEventListener("click", function () {
+        document.getElementById("letter").scrollIntoView({ behavior: "smooth" });
+      });
+
+      // 背景音乐开关（占位钢琴乐，《七秒钟的记忆》待替换）
+      var bgm = document.getElementById("bgm");
+      var musicBtn = document.getElementById("musicBtn");
+      var musicIcon = document.getElementById("musicIcon");
+      musicBtn.addEventListener("click", function () {
+        if (bgm.paused) {
+          bgm.play().then(function () {
+            musicBtn.setAttribute("aria-pressed", "true");
+            musicBtn.setAttribute("aria-label", "暂停背景音乐《七秒钟的记忆》");
+            musicIcon.className = "music-spin";
+          }).catch(function () {});
+        } else {
+          bgm.pause();
+          musicBtn.setAttribute("aria-pressed", "false");
+          musicBtn.setAttribute("aria-label", "播放背景音乐《七秒钟的记忆》");
+          musicIcon.className = "";
+        }
+      });
+
+      // 倒计时：2027-01-27 00:00（北京时间）
+      var WEDDING_AT = new Date("2027-01-27T00:00:00+08:00").getTime();
+      var countdownEl = document.getElementById("countdown");
+      function pad(n) { return String(n).padStart(2, "0"); }
+      function renderCountdown() {
+        var diff = Math.max(0, WEDDING_AT - Date.now());
+        if (diff === 0) {
+          countdownEl.innerHTML = '<p class="count-arrived">就是今天 · 恭候光临</p>';
+          return;
+        }
+        var units = [
+          [Math.floor(diff / 86400000), "天"],
+          [Math.floor(diff / 3600000) % 24, "时"],
+          [Math.floor(diff / 60000) % 60, "分"],
+          [Math.floor(diff / 1000) % 60, "秒"]
+        ];
+        countdownEl.innerHTML = units.map(function (u, i) {
+          return '<div class="unit"><p class="num latin">' + pad(u[0]) + '</p><div class="rule"></div><p class="label">' + u[1] + "</p></div>" +
+            (i < units.length - 1 ? '<span class="colon latin" aria-hidden="true">:</span>' : "");
+        }).join("");
+      }
+      renderCountdown();
+      setInterval(renderCountdown, 1000);
+
+      // 照片轮播：6 张原彩色婚纱照
+      var PHOTOS = [
+        { src: "asset1.jpg", alt: "万永杰与李佳琪正装婚纱照，新娘披着长头纱俯身签字" },
+        { src: "asset3.jpg", alt: "万永杰与李佳琪站在中式木门前的婚纱照" },
+        { src: "asset4.jpg", alt: "万永杰与李佳琪在海边与海鸥的婚纱照" },
+        { src: "asset5.jpg", alt: "李佳琪身着拖尾婚纱、长头纱展开的背影" },
+        { src: "asset2.jpg", alt: "李佳琪坐在中式窗边、头纱垂落的婚纱照" },
+        { src: "asset6.jpg", alt: "万永杰与李佳琪在池塘边，新娘身着红色礼服" }
+      ];
+      var index = 0;
+      var stageImg = document.getElementById("stageImg");
+      var dotsEl = document.getElementById("dots");
+      PHOTOS.forEach(function (_, i) {
+        var dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "dot";
+        dot.setAttribute("aria-label", "查看第" + (i + 1) + "张照片");
+        dot.innerHTML = "<i></i>";
+        dot.addEventListener("click", function () { go(i); });
+        dotsEl.appendChild(dot);
+      });
+      function go(next) {
+        index = (next + PHOTOS.length) % PHOTOS.length;
+        stageImg.src = PHOTOS[index].src;
+        stageImg.alt = PHOTOS[index].alt;
+        // 重启动画
+        stageImg.style.animation = "none";
+        void stageImg.offsetWidth;
+        stageImg.style.animation = "";
+        Array.prototype.forEach.call(dotsEl.children, function (dot, i) {
+          dot.setAttribute("aria-current", i === index ? "true" : "false");
+        });
+      }
+      document.getElementById("prevBtn").addEventListener("click", function () { go(index - 1); });
+      document.getElementById("nextBtn").addEventListener("click", function () { go(index + 1); });
+      var touchX = null;
+      var stage = document.getElementById("stage");
+      stage.addEventListener("touchstart", function (e) { touchX = e.touches[0].clientX; }, { passive: true });
+      stage.addEventListener("touchend", function (e) {
+        if (touchX == null) return;
+        var dx = e.changedTouches[0].clientX - touchX;
+        touchX = null;
+        if (Math.abs(dx) < 40) return;
+        go(index + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+      go(0);
+    </script>
+  </body>
+</html>
